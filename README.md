@@ -39,6 +39,18 @@ tailwind.config.js
 
 次回イベント対応は `src/config/event.ts` の `EVENT_CONFIG` を編集するだけです。
 
+## アーカイブモード
+
+イベント終了後は `src/config/event.ts` の `EVENT_CONFIG.archived` を `true` にします。
+
+- ページ上部に終了バナー（`archiveNotice`）が表示される
+- 見出し下の説明文・「参加した日程」ラベル・X の投稿テキストが過去形（`copy.archived`）に切り替わる
+- カード生成とダウンロードは通常どおり利用できる
+
+次回イベントでは `archived` を `false` に戻すと、開催中の文言（`copy.live`）に復帰しバナーも消えます。文言はすべて `copy.live` / `copy.archived` に集約されているので、ロジック側の変更は不要です。
+
+`index.html` の `<title>` や OGP は静的なので、フェーズを切り替えたときは合わせて編集してください。
+
 ## 技術スタック
 
 - **Vite** — ビルド・開発サーバー

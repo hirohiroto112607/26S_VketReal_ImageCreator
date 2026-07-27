@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="content-language" content="ja" />
     <meta name="google" content="notranslate" />
-    <title>VketReal 2026 Summer参加表明カードジェネレーター</title>
+    <title>
+      VketReal 2026 Summer参加表明カードジェネレーター（イベント終了）
+    </title>
     <meta
       name="description"
-      content="VketReal 2026 Summerの参加表明カードを生成するツールです。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
+      content="VketReal 2026 Summerは終了しました。参加の記念カードは引き続き生成できます。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
     />
     <meta
       name="keywords"
@@ -20,11 +22,11 @@
     <meta property="og:site_name" content="VketReal 2026 Summer" />
     <meta
       property="og:title"
-      content="VketReal 2026 Summer参加表明カードジェネレーター"
+      content="VketReal 2026 Summer参加表明カードジェネレーター（イベント終了）"
     />
     <meta
       property="og:description"
-      content="VketReal 2026 Summerの参加表明カードを生成するツールです。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
+      content="VketReal 2026 Summerは終了しました。参加の記念カードは引き続き生成できます。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
     />
     <meta
       property="og:url"
@@ -36,17 +38,17 @@
     />
     <meta property="og:image:width" content="1920" />
     <meta property="og:image:height" content="1080" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content="image/webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@hirohiroto1126" />
     <meta name="twitter:creator" content="@hirohiroto1126" />
     <meta
       name="twitter:title"
-      content="VketReal 2026 Summer参加表明カードジェネレーター"
+      content="VketReal 2026 Summer参加表明カードジェネレーター（イベント終了）"
     />
     <meta
       name="twitter:description"
-      content="VketReal 2026 Summerの参加表明カードを生成するツールです。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
+      content="VketReal 2026 Summerは終了しました。参加の記念カードは引き続き生成できます。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
     />
     <meta
       name="twitter:image"
@@ -84,10 +86,19 @@
 
   <body class="app-body">
     <main class="app-shell">
+      <aside id="archiveNotice" class="archive-notice" role="status">
+        <p class="archive-notice__title" id="archiveNoticeTitle">
+          このイベントは終了しました
+        </p>
+        <p class="archive-notice__body" id="archiveNoticeBody">
+          VketReal 2026 Summer は 7月25日・26日
+          の開催をもって終了しました。参加の記念カードとして引き続きご利用いただけます。
+        </p>
+      </aside>
       <header class="hero">
         <h1 class="hero__title">VketReal 2026 Summer 参加表明カード</h1>
-        <p class="hero__subtitle">
-          必要な情報を入力してカードを作成しましょう。生成された画像はそのままSNSで共有できます。
+        <p class="hero__subtitle" id="heroSubtitle">
+          イベントは終了しました。参加の思い出をカードにして、引き続きSNSで共有できます。
         </p>
       </header>
 
@@ -131,7 +142,7 @@
               </p>
             </div>
             <div class="field-group">
-              <span class="control-label">参加日程</span>
+              <span class="control-label" id="dateFieldLabel">参加した日程</span>
               <div class="checkbox-grid">
                 <label class="checkbox-pill">
                   <input type="checkbox" id="day1" />

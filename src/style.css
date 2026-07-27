@@ -62,6 +62,29 @@ ol {
   margin: 0 auto;
 }
 
+.archive-notice {
+  padding: clamp(16px, 3vw, 22px) clamp(18px, 3vw, 26px);
+  background: rgba(79, 109, 122, 0.08);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.archive-notice__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.archive-notice__body {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
 .hero {
   padding: clamp(24px, 4vw, 36px);
   position: relative;

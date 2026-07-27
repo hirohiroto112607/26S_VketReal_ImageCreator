@@ -1,6 +1,8 @@
 import "./style.css";
 import { CanvasRenderer } from "./canvas/renderer";
-import { EVENT_CONFIG } from "./config/event";
+import { EVENT_CONFIG, formatEventText, getEventCopy } from "./config/event";
+
+const COPY = getEventCopy();
 
 function getBaseImageUrl(day1: boolean, day2: boolean): string {
   if (day1 && day2) return EVENT_CONFIG.bothDatesImage;
@@ -9,22 +11,68 @@ function getBaseImageUrl(day1: boolean, day2: boolean): string {
   return EVENT_CONFIG.bothDatesImage;
 }
 
-function buildPostUrl(day1: boolean, day2: boolean): string {
-  let text: string = EVENT_CONFIG.postBaseText;
+function buildPostText(day1: boolean, day2: boolean): string {
   const [d1, d2] = EVENT_CONFIG.dates;
-  const eventTitle = EVENT_CONFIG.title;
-  if (day1 && day2) {
-    text = `${eventTitle}に${d1.dateText}と${d2.dateText}で参加します!`;
-  } else if (day1) {
-    text = `${eventTitle}に${d1.dateText}に参加します!`;
-  } else if (day2) {
-    text = `${eventTitle}に${d2.dateText}に参加します!`;
-  }
+  const values = {
+    title: EVENT_CONFIG.title,
+    date1: d1.dateText,
+    date2: d2.dateText,
+  };
+
+  if (day1 && day2) return formatEventText(COPY.postTextBothDates, values);
+  if (day1) return formatEventText(COPY.postTextSingleDate, values);
+  if (day2)
+    return formatEventText(COPY.postTextSingleDate, {
+      ...values,
+      date1: d2.dateText,
+    });
+  return formatEventText(COPY.postTextNoDate, values);
+}
+
+function buildPostUrl(day1: boolean, day2: boolean): string {
+  const text = buildPostText(day1, day2);
 
   return `https://x.com/intent/post?text=${encodeURIComponent(text)}&hashtags=${EVENT_CONFIG.postHashtags}&url=${EVENT_CONFIG.postUrl}`;
 }
 
+/**
+ * フェーズ依存の文言を DOM に反映する。
+ * index.html には終了時の文言を静的に書いてあるので、
+ * archived を false に戻したときにここで開催中の表示へ戻る。
+ */
+function applyEventCopy(): void {
+  const heroSubtitle = document.getElementById(
+    "heroSubtitle",
+  ) as HTMLParagraphElement;
+  const dateFieldLabel = document.getElementById(
+    "dateFieldLabel",
+  ) as HTMLSpanElement;
+  const archiveNotice = document.getElementById(
+    "archiveNotice",
+  ) as HTMLElement | null;
+
+  heroSubtitle.textContent = COPY.heroSubtitle;
+  dateFieldLabel.textContent = COPY.dateFieldLabel;
+
+  if (!archiveNotice) return;
+
+  if (EVENT_CONFIG.archived) {
+    const title = document.getElementById(
+      "archiveNoticeTitle",
+    ) as HTMLParagraphElement;
+    const body = document.getElementById(
+      "archiveNoticeBody",
+    ) as HTMLParagraphElement;
+    title.textContent = EVENT_CONFIG.archiveNotice.title;
+    body.textContent = EVENT_CONFIG.archiveNotice.body;
+  } else {
+    archiveNotice.remove();
+  }
+}
+
 async function main() {
+  applyEventCopy();
+
   const canvas = document.getElementById("passCardCanvas") as HTMLCanvasElement;
   const nameInput = document.getElementById("nameInput") as HTMLInputElement;
   const snsInput = document.getElementById("snsInput") as HTMLInputElement;
@@ -65,10 +113,7 @@ async function main() {
     renderer.setBaseImageUrl(
       getBaseImageUrl(day1Checkbox.checked, day2Checkbox.checked),
     );
-    postLink.href = buildPostUrl(
-      day1Checkbox.checked,
-      day2Checkbox.checked,
-    );
+    postLink.href = buildPostUrl(day1Checkbox.checked, day2Checkbox.checked);
   };
 
   const handleInputChange = () => {
