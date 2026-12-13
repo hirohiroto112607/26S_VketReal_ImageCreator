@@ -1,37 +1,32 @@
-import { EVENT_CONFIG } from "../config/event";
+import {
+  type CardTemplate,
+  EVENT_CONFIG,
+  type TextSlot,
+} from "../config/event";
 
-const CANVAS_WIDTH = 1280;
-const CANVAS_HEIGHT = 720;
-
-// プロフィール画像の描画領域
-const IMG_X = 755;
-const IMG_Y = 23;
-const IMG_WIDTH = 394;
-const IMG_HEIGHT = 394;
-const IMG_RADIUS = 22;
+const CANVAS_SIZE = EVENT_CONFIG.canvasSize;
 
 export class CanvasRenderer {
   private readonly canvas: HTMLCanvasElement;
-  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: used in redraw()
   private readonly ctx: CanvasRenderingContext2D;
   private readonly baseImages = new Map<string, HTMLImageElement>();
+  private template: CardTemplate | null = null;
   private baseImage: HTMLImageElement | null = null;
-  private currentBaseImageUrl = "";
   private userImage: HTMLImageElement | null = null;
   private name = "";
-  private sns = "";
+  private comment = "";
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Failed to get 2D context");
     this.ctx = ctx;
-    canvas.width = CANVAS_WIDTH;
-    canvas.height = CANVAS_HEIGHT;
+    canvas.width = CANVAS_SIZE;
+    canvas.height = CANVAS_SIZE;
   }
 
   async preload(): Promise<void> {
-    const primaryUrl = EVENT_CONFIG.bothDatesImage;
+    const primaryUrl = EVENT_CONFIG.bothDatesTemplate.image;
     try {
       const img = await this.loadImg(primaryUrl);
       this.baseImages.set(primaryUrl, img);
@@ -39,53 +34,56 @@ export class CanvasRenderer {
       console.error("Failed to preload primary image:", error);
     }
 
-    const secondaryUrls = EVENT_CONFIG.dates.map((d) => d.image);
-    for (const url of secondaryUrls) {
-      this.loadImg(url)
+    for (const { template } of EVENT_CONFIG.dates) {
+      this.loadImg(template.image)
         .then((img) => {
-          this.baseImages.set(url, img);
-          if (this.currentBaseImageUrl === url) {
-            this.setBaseImageUrl(url);
+          this.baseImages.set(template.image, img);
+          if (this.template?.image === template.image) {
+            this.setTemplate(template);
           }
         })
         .catch((err) => {
-          console.error(`Failed to load secondary image in background: ${url}`, err);
+          console.error(
+            `Failed to load secondary image in background: ${template.image}`,
+            err,
+          );
         });
     }
+
+    // 日本語Webフォントの読み込みを待ってから描き直す
+    this.loadFontFor("おなまえひとこと").then(() => this.redraw());
   }
 
-  setBaseImageUrl(url: string): void {
-    this.currentBaseImageUrl = url;
-    const img = this.baseImages.get(url);
-    if (img) {
-      this.baseImage = img;
-      this.redraw();
-    } else {
-      this.baseImage = null;
-      this.redraw();
+  setTemplate(template: CardTemplate): void {
+    this.template = template;
+    const img = this.baseImages.get(template.image);
+    this.baseImage = img ?? null;
+    this.redraw();
+    if (img) return;
 
-      this.loadImg(url)
-        .then((loadedImg) => {
-          this.baseImages.set(url, loadedImg);
-          if (this.currentBaseImageUrl === url) {
-            this.baseImage = loadedImg;
-            this.redraw();
-          }
-        })
-        .catch((err) => {
-          console.error(`Failed to load image on demand: ${url}`, err);
-        });
-    }
+    this.loadImg(template.image)
+      .then((loadedImg) => {
+        this.baseImages.set(template.image, loadedImg);
+        if (this.template?.image === template.image) {
+          this.baseImage = loadedImg;
+          this.redraw();
+        }
+      })
+      .catch((err) => {
+        console.error(`Failed to load image on demand: ${template.image}`, err);
+      });
   }
 
   setName(name: string): void {
     this.name = name;
     this.redraw();
+    this.loadFontFor(name).then(() => this.redraw());
   }
 
-  setSns(sns: string): void {
-    this.sns = sns;
+  setComment(comment: string): void {
+    this.comment = comment;
     this.redraw();
+    this.loadFontFor(comment).then(() => this.redraw());
   }
 
   async setUserImageFile(file: File): Promise<void> {
@@ -100,22 +98,19 @@ export class CanvasRenderer {
   }
 
   redraw(): void {
-    if (!this.baseImage) {
+    const { ctx, template, baseImage } = this;
+    if (!template || !baseImage) {
       this.drawLoading();
       return;
     }
 
-    const { ctx } = this;
-    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-    ctx.drawImage(this.baseImage, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    ctx.drawImage(baseImage, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-    if (this.userImage) this.drawUserImage();
+    if (this.userImage) this.drawUserImage(template);
 
-    ctx.fillStyle = "#333333";
-    ctx.font = "bold 32px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(this.name, 334, 475);
-    ctx.fillText(this.sns, 334, 585);
+    this.drawText(this.name, template.name);
+    this.drawText(this.comment, template.comment);
   }
 
   exportWebP(filename: string): void {
@@ -123,7 +118,7 @@ export class CanvasRenderer {
       alert("ベース画像を読み込んでからダウンロードしてください。");
       return;
     }
-    const url = this.canvas.toDataURL("image/webp");
+    const url = this.canvas.toDataURL("image/webp", 0.95);
     const a = document.createElement("a");
     a.href = url;
     a.download = filename;
@@ -132,29 +127,66 @@ export class CanvasRenderer {
     document.body.removeChild(a);
   }
 
+  private font(size: number): string {
+    return `${EVENT_CONFIG.fontWeight} ${size}px ${EVENT_CONFIG.fontFamily}`;
+  }
+
+  private loadFontFor(text: string): Promise<void> {
+    if (!text || !document.fonts) return Promise.resolve();
+    return document.fonts
+      .load(this.font(EVENT_CONFIG.dates[0].template.name.fontSize), text)
+      .then(() => undefined)
+      .catch(() => undefined);
+  }
+
+  /** 欄の幅に収まるまで文字を縮小して中央揃えで描く */
+  private drawText(text: string, slot: TextSlot): void {
+    const value = text.trim();
+    if (!value) return;
+    const { ctx } = this;
+
+    let size = slot.fontSize;
+    ctx.font = this.font(size);
+    while (
+      size > slot.minFontSize &&
+      ctx.measureText(value).width > slot.maxWidth
+    ) {
+      size -= 1;
+      ctx.font = this.font(size);
+    }
+
+    ctx.fillStyle = EVENT_CONFIG.textColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    // 最小サイズでも収まらない場合は横方向に圧縮する
+    ctx.fillText(value, slot.x, slot.y, slot.maxWidth);
+  }
+
   private drawLoading(): void {
     const { ctx } = this;
     ctx.fillStyle = "#e0e0e0";
-    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
     ctx.fillStyle = "black";
-    ctx.font = "24px sans-serif";
+    ctx.font = "36px sans-serif";
     ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
     ctx.fillText(
       "ベース画像を読み込んでいます...",
-      CANVAS_WIDTH / 2,
-      CANVAS_HEIGHT / 2,
+      CANVAS_SIZE / 2,
+      CANVAS_SIZE / 2,
     );
   }
 
-  private drawUserImage(): void {
+  private drawUserImage(template: CardTemplate): void {
     if (!this.userImage) return;
     const { ctx, userImage } = this;
+    const { x, y, width, height, radius } = template.photo;
 
-    const boxRatio = IMG_WIDTH / IMG_HEIGHT;
+    const boxRatio = width / height;
     const imgRatio = userImage.width / userImage.height;
 
-    let sx = 0,
-      sy = 0;
+    let sx = 0;
+    let sy = 0;
     let sWidth = userImage.width;
     let sHeight = userImage.height;
 
@@ -168,19 +200,9 @@ export class CanvasRenderer {
 
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(IMG_X, IMG_Y, IMG_WIDTH, IMG_HEIGHT, IMG_RADIUS);
+    ctx.roundRect(x, y, width, height, radius);
     ctx.clip();
-    ctx.drawImage(
-      userImage,
-      sx,
-      sy,
-      sWidth,
-      sHeight,
-      IMG_X,
-      IMG_Y,
-      IMG_WIDTH,
-      IMG_HEIGHT,
-    );
+    ctx.drawImage(userImage, sx, sy, sWidth, sHeight, x, y, width, height);
     ctx.restore();
   }
 

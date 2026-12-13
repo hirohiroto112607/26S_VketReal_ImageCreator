@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/package",
   "name": "vketreal-image-creator",
   "version": "1.0.0",
-  "description": "VketReal 2026 Summer 参加表明カードジェネレーター",
+  "description": "VketReal 2026 Winter 参加表明カードジェネレーター",
   "main": "index.html",
   "scripts": {
     "dev": "vite",

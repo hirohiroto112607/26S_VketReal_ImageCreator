@@ -5,26 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="content-language" content="ja" />
     <meta name="google" content="notranslate" />
-    <title>VketReal 2026 Summer参加表明カードジェネレーター</title>
+    <title>VketReal 2026 Winter参加表明カードジェネレーター</title>
     <meta
       name="description"
-      content="VketReal 2026 Summerの参加表明カードを生成するツールです。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
+      content="VketReal 2026 Winterの参加表明カードを生成するツールです。名前、ひとこと、画像を設定して、オリジナルのカードを作成しましょう!"
     />
     <meta
       name="keywords"
-      content="VketReal, 2026 Summer, 参加表明カード, ジェネレーター, SNS, 画像, カスタマイズ, ツール"
+      content="VketReal, 2026 Winter, 参加表明カード, ジェネレーター, SNS, 画像, カスタマイズ, ツール"
     />
     <meta name="author" content="hirohiroto112607" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
-    <meta property="og:site_name" content="VketReal 2026 Summer" />
+    <meta property="og:site_name" content="VketReal 2026 Winter" />
     <meta
       property="og:title"
-      content="VketReal 2026 Summer参加表明カードジェネレーター"
+      content="VketReal 2026 Winter参加表明カードジェネレーター"
     />
     <meta
       property="og:description"
-      content="VketReal 2026 Summerの参加表明カードを生成するツールです。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
+      content="VketReal 2026 Winterの参加表明カードを生成するツールです。名前、ひとこと、画像を設定して、オリジナルのカードを作成しましょう!"
     />
     <meta
       property="og:url"
@@ -32,25 +32,25 @@
     />
     <meta
       property="og:image"
-      content="https://vketreal-imagecreator.pages.dev/VketReal26S_25_26.webp"
+      content="https://vketreal-imagecreator.pages.dev/VketReal26W_19_20.webp"
     />
-    <meta property="og:image:width" content="1920" />
-    <meta property="og:image:height" content="1080" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:type" content="image/webp" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@hirohiroto1126" />
     <meta name="twitter:creator" content="@hirohiroto1126" />
     <meta
       name="twitter:title"
-      content="VketReal 2026 Summer参加表明カードジェネレーター"
+      content="VketReal 2026 Winter参加表明カードジェネレーター"
     />
     <meta
       name="twitter:description"
-      content="VketReal 2026 Summerの参加表明カードを生成するツールです。名前、SNSアカウント、画像を設定して、オリジナルのカードを作成しましょう!"
+      content="VketReal 2026 Winterの参加表明カードを生成するツールです。名前、ひとこと、画像を設定して、オリジナルのカードを作成しましょう!"
     />
     <meta
       name="twitter:image"
-      content="https://vketreal-imagecreator.pages.dev/VketReal26S_25_26.webp"
+      content="https://vketreal-imagecreator.pages.dev/VketReal26W_19_20.webp"
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.svg" sizes="any" />
@@ -77,7 +77,7 @@
     </script>
     <!-- Google tag (gtag.js) end -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+JP:wght@700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -85,7 +85,7 @@
   <body class="app-body">
     <main class="app-shell">
       <header class="hero">
-        <h1 class="hero__title">VketReal 2026 Summer 参加表明カード</h1>
+        <h1 class="hero__title">VketReal 2026 Winter 参加表明カード</h1>
         <p class="hero__subtitle">
           必要な情報を入力してカードを作成しましょう。生成された画像はそのままSNSで共有できます。
         </p>
@@ -108,13 +108,16 @@
               />
             </div>
             <div class="field-group">
-              <label for="snsInput" class="control-label">SNSアカウント</label>
+              <label for="commentInput" class="control-label">ひとこと</label>
               <input
                 type="text"
-                id="snsInput"
+                id="commentInput"
                 class="text-input"
-                placeholder="@VketReal"
+                placeholder="現地で会おう！"
               />
+              <p class="helper-text">
+                SNSアカウント（@VketReal など）を書いてもOKです。
+              </p>
             </div>
             <div class="field-group">
               <label for="imageUpload" class="control-label"
@@ -135,11 +138,11 @@
               <div class="checkbox-grid">
                 <label class="checkbox-pill">
                   <input type="checkbox" id="day1" />
-                  <span>7月25日 (SAT)</span>
+                  <span>12月19日 (土)</span>
                 </label>
                 <label class="checkbox-pill">
                   <input type="checkbox" id="day2" />
-                  <span>7月26日 (SUN)</span>
+                  <span>12月20日 (日)</span>
                 </label>
               </div>
             </div>
@@ -175,7 +178,7 @@
             <p>仕上がりをチェックしてから保存できます。</p>
           </div>
           <div class="canvas-frame">
-            <canvas id="passCardCanvas" width="640" height="360"></canvas>
+            <canvas id="passCardCanvas" width="600" height="600"></canvas>
           </div>
           <p class="privacy-note">
             生成処理はブラウザ内で完結します。アップロードした画像がサーバーに送信されることはありません。

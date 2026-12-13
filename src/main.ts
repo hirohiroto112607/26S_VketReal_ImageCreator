@@ -1,12 +1,12 @@
 import "./style.css";
 import { CanvasRenderer } from "./canvas/renderer";
-import { EVENT_CONFIG } from "./config/event";
+import { type CardTemplate, EVENT_CONFIG } from "./config/event";
 
-function getBaseImageUrl(day1: boolean, day2: boolean): string {
-  if (day1 && day2) return EVENT_CONFIG.bothDatesImage;
-  if (day1) return EVENT_CONFIG.dates[0].image;
-  if (day2) return EVENT_CONFIG.dates[1].image;
-  return EVENT_CONFIG.bothDatesImage;
+function getTemplate(day1: boolean, day2: boolean): CardTemplate {
+  if (day1 && day2) return EVENT_CONFIG.bothDatesTemplate;
+  if (day1) return EVENT_CONFIG.dates[0].template;
+  if (day2) return EVENT_CONFIG.dates[1].template;
+  return EVENT_CONFIG.bothDatesTemplate;
 }
 
 function buildPostUrl(day1: boolean, day2: boolean): string {
@@ -14,7 +14,7 @@ function buildPostUrl(day1: boolean, day2: boolean): string {
   const [d1, d2] = EVENT_CONFIG.dates;
   const eventTitle = EVENT_CONFIG.title;
   if (day1 && day2) {
-    text = `${eventTitle}に${d1.dateText}と${d2.dateText}で参加します!`;
+    text = `${eventTitle}に${d1.dateText}・${d2.dateText}の両日参加します!`;
   } else if (day1) {
     text = `${eventTitle}に${d1.dateText}に参加します!`;
   } else if (day2) {
@@ -27,7 +27,9 @@ function buildPostUrl(day1: boolean, day2: boolean): string {
 async function main() {
   const canvas = document.getElementById("passCardCanvas") as HTMLCanvasElement;
   const nameInput = document.getElementById("nameInput") as HTMLInputElement;
-  const snsInput = document.getElementById("snsInput") as HTMLInputElement;
+  const commentInput = document.getElementById(
+    "commentInput",
+  ) as HTMLInputElement;
   const imageUpload = document.getElementById(
     "imageUpload",
   ) as HTMLInputElement;
@@ -62,8 +64,8 @@ async function main() {
   };
 
   const syncDateState = () => {
-    renderer.setBaseImageUrl(
-      getBaseImageUrl(day1Checkbox.checked, day2Checkbox.checked),
+    renderer.setTemplate(
+      getTemplate(day1Checkbox.checked, day2Checkbox.checked),
     );
     postLink.href = buildPostUrl(
       day1Checkbox.checked,
@@ -82,8 +84,8 @@ async function main() {
     renderer.setName(nameInput.value);
     handleInputChange();
   });
-  snsInput.addEventListener("input", () => {
-    renderer.setSns(snsInput.value);
+  commentInput.addEventListener("input", () => {
+    renderer.setComment(commentInput.value);
     handleInputChange();
   });
   day1Checkbox.addEventListener("change", () => {
